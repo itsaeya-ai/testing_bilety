@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Экзаменационные билеты — Технология тестирования ПО (30 билетов)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-badge">QA</div>
+          <div>
+            <h1>Технология тестирования программного обеспечения</h1>
+            <p class="subtitle">30 экзаменационных билетов · Простые ответы для устного экзамена · Термины и задачи</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="progress-pill" id="progressPill" title="Количество просмотренных билетов">Просмотрено: 0 / 30</span>
+          <button class="icon-btn" id="themeToggle" type="button" title="Переключить тему" aria-label="Переключить тему">
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Вкладки разделов -->
+      <nav class="tabs-bar" aria-label="Разделы сайта">
+        <button class="tab-btn active" id="tabTickets" type="button">📚 Экзаменационные билеты (30)</button>
+        <button class="tab-btn" id="tabTerms" type="button">📖 Словарь терминов</button>
+        <button class="tab-btn" id="tabPractice" type="button">🧪 Тренажёр задач</button>
+      </nav>
+
+      <!-- Раздел 1: Билеты -->
+      <div id="ticketsSection">
+        <section class="control-panel">
+          <div class="draw-box">
+            <button class="btn-primary btn-draw" id="drawTicketBtn" type="button">
+              <span class="btn-icon">🎲</span>
+              <span>Вытащить билет</span>
+            </button>
+            <div class="secondary-controls">
+              <button class="btn-secondary" id="prevTicketBtn" type="button" disabled>← Предыдущий</button>
+              <button class="btn-secondary" id="nextTicketBtn" type="button" disabled>Следующий →</button>
+              <label class="toggle-label" title="Скрывать ответы, чтобы проверять себя перед открытием">
+                <input type="checkbox" id="selfCheckToggle" />
+                <span>Скрыть ответы (самопроверка)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <span class="search-icon">🔍</span>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Поиск по номеру, вопросу или ключевому слову (например: STLC, API, Pytest, граничные значения)..."
+                autocomplete="off"
+              />
+            </div>
+            <button class="btn-secondary" id="toggleAllBtn" type="button">Все 30 билетов ▾</button>
+          </div>
+
+          <!-- Выпадающая сетка всех билетов -->
+          <div class="tickets-drawer hidden" id="ticketsDrawer">
+            <div class="drawer-header">
+              <span id="drawerCount">Все билеты (30)</span>
+              <button class="text-btn" id="resetProgressBtn" type="button">Сбросить отметки</button>
+            </div>
+            <div class="tickets-grid" id="ticketsGrid"></div>
+          </div>
+        </section>
+
+        <!-- Стартовый экран до первого вытягивания -->
+        <section class="empty-state" id="emptyState">
+          <div class="empty-card">
+            <div class="empty-icon">🎓</div>
+            <h2>Готовы к устному экзамену?</h2>
+            <p>
+              Нажмите <strong>«Вытащить билет»</strong> — система выберет случайный билет из 30,
+              покажет 2 теоретических вопроса с простыми ответами и 3-й вопрос с готовым практическим заданием и кодом.
+              Нажмите на любой <span class="term-demo">подсвеченный термин</span>, чтобы сразу открыть его простое объяснение во вкладке «Словарь терминов».
+            </p>
+            <button class="btn-primary" id="emptyDrawBtn" type="button">🎲 Вытащить случайный билет</button>
+          </div>
+        </section>
+
+        <!-- Карточка активного билета -->
+        <article class="ticket-view hidden" id="ticketView">
+          <div class="ticket-official-header">
+            <div class="official-meta">
+              <span>Дисциплина «Технология тестирования программного обеспечения»</span>
+              <span>Устный экзамен · 30 билетов</span>
+            </div>
+            <div class="ticket-title-row">
+              <h2 id="ticketNumberHeading">БИЛЕТ № 1</h2>
+              <span class="ticket-status-badge" id="ticketSeenBadge">Изучен</span>
+            </div>
+          </div>
+
+          <!-- Вопрос 1 и Ответ 1 -->
+          <section class="qa-card">
+            <div class="question-block">
+              <span class="q-badge">Вопрос 1 · Теория</span>
+              <h3 class="question-text" id="q1Text"></h3>
+            </div>
+            <div class="answer-block" id="a1Wrap">
+              <div class="answer-header">
+                <span class="a-badge">Простой ответ на 1-й вопрос</span>
+                <button class="text-btn reveal-btn hidden" type="button" data-target="a1Content">Показать ответ</button>
+              </div>
+              <div class="answer-content" id="a1Content"></div>
+            </div>
+          </section>
+
+          <!-- Вопрос 2 и Ответ 2 -->
+          <section class="qa-card">
+            <div class="question-block">
+              <span class="q-badge">Вопрос 2 · Теория</span>
+              <h3 class="question-text" id="q2Text"></h3>
+            </div>
+            <div class="answer-block" id="a2Wrap">
+              <div class="answer-header">
+                <span class="a-badge">Простой ответ на 2-й вопрос</span>
+                <button class="text-btn reveal-btn hidden" type="button" data-target="a2Content">Показать ответ</button>
+              </div>
+              <div class="answer-content" id="a2Content"></div>
+            </div>
+          </section>
+
+          <!-- Вопрос 3 (Практическое задание) и Решение 3 -->
+          <section class="qa-card qa-card-task">
+            <div class="question-block question-block-task">
+              <span class="q-badge q-badge-task">Вопрос 3 · Практическое задание</span>
+              <div class="question-text question-task-text" id="q3Text"></div>
+            </div>
+            <div class="answer-block" id="a3Wrap">
+              <div class="answer-header">
+                <span class="a-badge a-badge-task">Решение и разбор задания</span>
+                <button class="text-btn reveal-btn hidden" type="button" data-target="a3Content">Показать решение</button>
+              </div>
+              <div class="answer-content" id="a3Content"></div>
+            </div>
+          </section>
+        </article>
+      </div>
+
+      <!-- Раздел 2: Словарь терминов -->
+      <div id="termsSection" class="hidden">
+        <section class="control-panel">
+          <div class="terms-back-bar hidden" id="termsBackBar">
+            <span id="termsBackLabel">Вы перешли из Билета № 1</span>
+            <button class="btn-secondary btn-sm" id="backToTicketBtn" type="button">← Вернуться к билету</button>
+          </div>
+          <div class="search-row terms-search-row">
+            <div class="search-input-wrap">
+              <span class="search-icon">🔍</span>
+              <input
+                type="search"
+                id="termSearchInput"
+                placeholder="Поиск термина (например: Regression, P95, CRUD, STLC, Playwright)..."
+                autocomplete="off"
+              />
+            </div>
+            <span class="terms-count-pill" id="termsCountPill">0 терминов</span>
+          </div>
+          <div class="category-chips" id="termCategories"></div>
+        </section>
+
+        <div class="terms-list" id="termsList"></div>
+      </div>
+
+      <!-- Раздел 3: Тренажёр задач -->
+      <div id="practiceSection" class="hidden">
+        <section class="control-panel">
+          <div class="draw-box">
+            <button class="btn-primary btn-draw" id="getTaskBtn" type="button">
+              <span class="btn-icon">🧪</span>
+              <span>Получить задачу</span>
+            </button>
+            <div class="secondary-controls">
+              <select class="select-input" id="taskFilter" aria-label="Выбор типа задачи">
+                <option value="random">Случайная тема (все 6)</option>
+                <option value="bva">Граничные значения (BVA)</option>
+                <option value="ep">Классы эквивалентности</option>
+                <option value="metrics">Метрики (Pass / Fail / Blocked Rate)</option>
+                <option value="http">HTTP-коды ответов API</option>
+                <option value="severity">Severity и Priority</option>
+                <option value="sql">SQL-запросы (CRUD)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="empty-state" id="taskEmpty">
+          <div class="empty-card">
+            <div class="empty-icon">🧩</div>
+            <h2>Тренажёр экзаменационных задач</h2>
+            <p>
+              Нажмите <strong>«Получить задачу»</strong> — сгенерируется практический мини-кейс по темам 3-х вопросов из билетов
+              (граничные значения, классы эквивалентности, расчёт метрик, HTTP-статусы, Severity/Priority, SQL).
+            </p>
+            <button class="btn-primary" id="taskEmptyBtn" type="button">🧪 Получить случайную задачу</button>
+          </div>
+        </section>
+
+        <article class="task-card hidden" id="taskCard">
+          <div class="task-header">
+            <div class="task-badges">
+              <span class="cipher-badge" id="taskCategoryBadge">Тема</span>
+              <span class="mode-badge" id="taskHintBadge">Практика</span>
+            </div>
+          </div>
+
+          <div class="task-prompt" id="taskPrompt"></div>
+
+          <div class="answer-input-panel">
+            <label for="userAnswerInput" class="input-label">Ваш ответ:</label>
+            <div class="answer-input-row">
+              <input
+                type="text"
+                id="userAnswerInput"
+                class="answer-input"
+                placeholder="Введите ответ..."
+                autocomplete="off"
+              />
+              <button class="btn-primary" id="checkAnswerBtn" type="button">Проверить ответ</button>
+              <button class="btn-secondary" id="showSolutionBtn" type="button">Показать решение</button>
+            </div>
+            <p class="answer-hint" id="answerHint"></p>
+          </div>
+
+          <div class="feedback-box hidden" id="feedbackBox"></div>
+
+          <div class="solution-box hidden" id="solutionBox">
+            <div class="answer-header">
+              <span class="a-badge">Разбор и правильный ответ</span>
+            </div>
+            <div class="answer-content" id="solutionContent"></div>
+          </div>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="terms.js"></script>
+  <script src="tickets_1_15.js"></script>
+  <script src="tickets_16_30.js"></script>
+  <script src="app.js"></script>
+  <script src="practice.js"></script>
+</body>
+</html>
